@@ -75,10 +75,7 @@ export function Verify(
           onInput={(e) => setMessage(e.currentTarget.value)}
         />
       </div>
-      <Button
-        onClick={verifyMessage}
-        class="bg-blue-700 text-white border-blue-700 hover:bg-blue-800 active:bg-blue-900"
-      >
+      <Button variant="primary" onClick={verifyMessage}>
         Verify
       </Button>
       {error
