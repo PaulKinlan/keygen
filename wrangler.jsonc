@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "keygen",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  // Static-only app: Vite builds into ./dist and Workers Static Assets serves it.
+  // No Worker script is needed; all cryptography runs client-side via Web Crypto.
+  "assets": {
+    "directory": "./dist",
+    // /about -> about.html, / -> index.html
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths return dist/404.html with a 404 status.
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  }
+}
