@@ -1,6 +1,7 @@
-import { JSX } from "preact";
-import { AlgorithmConfigComponentProps } from "./AlgorithmConfigComponentProps.ts";
+import type { JSX } from "preact";
+import type { AlgorithmConfigComponentProps } from "./AlgorithmConfigComponentProps.ts";
 
-export type AlgorithmConfig = {
-  [k: string]: (props: AlgorithmConfigComponentProps) => JSX.Element;
-};
+export type AlgorithmConfig = Record<
+  string,
+  (props: AlgorithmConfigComponentProps) => JSX.Element
+>;

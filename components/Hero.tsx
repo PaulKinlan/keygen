@@ -1,33 +1,38 @@
-import IconChevronRight from "https://deno.land/x/tabler_icons_tsx@0.0.2/tsx/chevron-right.tsx";
-
 export default function Hero() {
   return (
-    <div
-      class="w-full flex px-8 h-96 justify-center items-center flex-col gap-8 bg-cover bg-center bg-no-repeat bg-gray-100 rounded-xl text-white"
-      style="background-image:linear-gradient(rgba(0, 0, 40, 0.8),rgba(0, 0, 40, 0.8)), url('/gallery/hero-bg.webp');"
-    >
+    <section class="w-full flex px-8 py-16 justify-center items-center flex-col gap-6 bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-900 rounded-xl text-white">
       <div class="space-y-4 text-center">
-        <h1 class="text-4xl inline-block font-bold">Key Gen</h1>
-        <p class="text-xl max-w-lg text-blue-100">
-          A simple tool to help you quickly generate keys.
+        <h1 class="text-4xl font-bold">Key Gen</h1>
+        <p class="text-lg max-w-lg text-blue-100">
+          A simple client-side tool using the browser Web Crypto API to
+          generate, export, and test cryptographic keys locally.
         </p>
       </div>
 
-      <div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
         <a
-          href="#"
-          class="block mt-4 text-blue-500 cursor-pointer inline-flex items-center group text-blue-800 bg-white px-8 py-2 rounded-md hover:bg-blue-50 font-bold"
+          href="/"
+          class="inline-flex items-center text-blue-900 bg-white px-6 py-2.5 rounded-md hover:bg-blue-50 font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          Sign Up{" "}
+          Open Generator
         </a>
         <a
-          href="#"
-          class="block mt-4 transition-colors text-blue-400 cursor-pointer inline-flex items-center group px-4 py-2 hover:text-blue-100"
+          href="https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto"
+          class="inline-flex items-center gap-1 text-blue-100 px-4 py-2.5 rounded-md hover:text-white underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          Documentation{" "}
-          <IconChevronRight class="inline-block w-5 h-5 transition group-hover:translate-x-0.5" />
+          <span>Web Crypto Documentation</span>
+          <svg
+            aria-hidden="true"
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M9 6l6 6l-6 6" />
+          </svg>
         </a>
       </div>
-    </div>
+    </section>
   );
 }

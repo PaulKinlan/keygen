@@ -7,4 +7,13 @@ import { UnwrapKey } from "./UnwrapKey.tsx";
 import { DeriveKey } from "./DeriveKey.tsx";
 import { DeriveBits } from "./DeriveBits.tsx";
 
-export { Sign, Verify, Encrypt, Decrypt, WrapKey, UnwrapKey, DeriveKey, DeriveBits };
+export {
+  Decrypt,
+  DeriveBits,
+  DeriveKey,
+  Encrypt,
+  Sign,
+  UnwrapKey,
+  Verify,
+  WrapKey,
+};
