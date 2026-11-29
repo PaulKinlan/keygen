@@ -103,5 +103,7 @@ dist
 # TernJS port file
 .tern-port
 
-# Fresh build output
-_fresh/
+# Cloudflare Wrangler local state
+.wrangler/
+.dev.vars*
+!.dev.vars.example

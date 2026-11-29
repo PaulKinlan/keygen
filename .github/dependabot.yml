@@ -1,0 +1,25 @@
+# Version updates run weekly. Security updates are raised by Dependabot
+# automatically whenever "Dependabot security updates" is enabled for the repo.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      cloudflare:
+        patterns:
+          - "wrangler"
+          - "@cloudflare/*"
+      build-and-test:
+        patterns:
+          - "vite"
+          - "vitest"
+          - "typescript"
+          - "@types/*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

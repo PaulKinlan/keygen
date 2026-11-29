@@ -1,5 +1,6 @@
 {
-  "deno.enable": true,
-  "deno.lint": true,
-  "editor.defaultFormatter": "denoland.vscode-deno"
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "files.associations": {
+    "wrangler.json": "jsonc"
+  }
 }

@@ -1,0 +1,105 @@
+import type { JSX } from "preact";
+import { useState } from "preact/hooks";
+import {
+  resolveKeyForUsage,
+  resolveSignVerifyAlgorithm,
+} from "../../../utils/cryptoOps.ts";
+import { decode } from "../../../utils/exportKey.ts";
+import type { UsageControlProps } from "../../defaults.ts";
+import Button from "../general/Button.tsx";
+import { Heading4 } from "../general/Headings.tsx";
+import { Label } from "../general/Label.tsx";
+
+export function Verify(
+  { configState, keyState }: UsageControlProps,
+): JSX.Element {
+  const [signatureHex, setSignatureHex] = useState("");
+  const [message, setMessage] = useState("");
+  const [verified, setVerified] = useState<boolean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const verifyMessage = async () => {
+    setError(null);
+    setVerified(null);
+    try {
+      const verifyKey = resolveKeyForUsage(keyState, "verify");
+      const algorithm = resolveSignVerifyAlgorithm(configState.config);
+      const encodedMessage = new TextEncoder().encode(message);
+      const encodedSignature = decode(signatureHex);
+      if (encodedSignature.length === 0) {
+        setError("Enter a hexadecimal signature to verify.");
+        return;
+      }
+      const isValid = await globalThis.crypto.subtle.verify(
+        algorithm,
+        verifyKey,
+        encodedSignature,
+        encodedMessage,
+      );
+      setVerified(isValid);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to verify signature.",
+      );
+    }
+  };
+
+  return (
+    <div class="card stack">
+      <Heading4>Verify</Heading4>
+      <p class="muted">
+        Verify a hex signature against a message using the generated{" "}
+        {configState.config.name} key.
+      </p>
+      <div>
+        <Label for="verify-signature">Signature (Hex)</Label>
+        <textarea
+          id="verify-signature"
+          name="signature"
+          rows={3}
+          class="control mono"
+          placeholder="Paste hex signature"
+          value={signatureHex}
+          onInput={(e) => setSignatureHex(e.currentTarget.value)}
+        />
+      </div>
+      <div>
+        <Label for="verify-message">Message to verify</Label>
+        <textarea
+          id="verify-message"
+          name="message"
+          rows={3}
+          class="control"
+          placeholder="Enter original message"
+          value={message}
+          onInput={(e) => setMessage(e.currentTarget.value)}
+        />
+      </div>
+      <Button variant="primary" onClick={verifyMessage}>
+        Verify
+      </Button>
+      {error
+        ? (
+          <p role="alert" class="error-text">
+            {error}
+          </p>
+        )
+        : null}
+      <div aria-live="polite">
+        {verified === true
+          ? (
+            <p class="status status-valid">
+              Valid: Signature verified.
+            </p>
+          )
+          : verified === false
+          ? (
+            <p class="status status-invalid">
+              Invalid: Signature not valid.
+            </p>
+          )
+          : null}
+      </div>
+    </div>
+  );
+}
