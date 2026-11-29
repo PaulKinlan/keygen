@@ -1,7 +1,7 @@
-import { StateUpdater } from "preact/hooks";
+import type { KeyGenState, SetKeyGenState } from "./AlgorithmComponentProps.ts";
 
 export type AlgorithmConfigComponentProps = {
   name: string;
-  state: any;
-  setState: StateUpdater<{}>;
+  state: KeyGenState;
+  setState: SetKeyGenState;
 };

@@ -1,22 +1,33 @@
-import { JSX } from "preact";
-
+import type { JSX } from "preact";
+import type {
+  KeyGenState,
+  SetKeyGenState,
+} from "../../types/AlgorithmComponentProps.ts";
+import { configControl } from "../defaults.ts";
 import { Heading2 } from "./general/Headings.tsx";
-import {
-  configControl
-} from "../defaults.ts";
+
+interface Props {
+  configState: KeyGenState;
+  setConfigState: SetKeyGenState;
+}
 
 export default function AlgortihmConfig(
-  { configState, setConfigState }): JSX.Element {
-  const configComponent = configControl[configState.config.name]({
-    name: configState.config.name,
-    state: configState,
-    setState: setConfigState,
-  });
-  
+  { configState, setConfigState }: Props,
+): JSX.Element {
+  const ConfigPanel = configControl[configState.config.name];
+
   return (
-    <div>
+    <section class="mt-6">
       <Heading2>Config</Heading2>
-      {configComponent}
-    </div>
+      {ConfigPanel
+        ? (
+          <ConfigPanel
+            name={configState.config.name}
+            state={configState}
+            setState={setConfigState}
+          />
+        )
+        : null}
+    </section>
   );
 }

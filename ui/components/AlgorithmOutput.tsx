@@ -1,55 +1,112 @@
-import { JSX } from "preact";
+import type { JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
+import type {
+  KeyGenState,
+  SetKeyGenState,
+} from "../../types/AlgorithmComponentProps.ts";
+import { isCryptoKeyPair } from "../../utils/cryptoOps.ts";
 import AlgorithmUsage from "./AlgorithmUsage.tsx";
 import { Heading3 } from "./general/Headings.tsx";
-import { CryptoKey } from "./key/index.ts";
+import { CryptoKey as CryptoKeyView } from "./key/index.ts";
 
-export default function AlgorithmOutput({ configState, setConfigState }): JSX.Element {
-  const [keyState, setKeyState] = useState();
-  const [exportedKeyState, setExportedKeyState] = useState("");
- 
+interface Props {
+  configState: KeyGenState;
+  setConfigState: SetKeyGenState;
+}
+
+export default function AlgorithmOutput(
+  { configState, setConfigState }: Props,
+): JSX.Element {
+  const [keyState, setKeyState] = useState<
+    CryptoKey | CryptoKeyPair | null
+  >(null);
+  const [genError, setGenError] = useState<string | null>(null);
+
   useEffect(() => {
-    window.crypto.subtle.generateKey(
+    let cancelled = false;
+    setGenError(null);
+
+    if (configState.usage.length === 0) {
+      setKeyState(null);
+      setGenError("Select at least one key usage to generate a key.");
+      return;
+    }
+
+    globalThis.crypto.subtle.generateKey(
       configState.config,
       true,
       configState.usage,
     )
       .then((key) => {
-        console.log("key", key);
-        setKeyState(key);
-        return key;
+        if (!cancelled) {
+          setKeyState(key);
+        }
       })
+      .catch((err) => {
+        if (!cancelled) {
+          setKeyState(null);
+          setGenError(
+            err instanceof Error ? err.message : "Failed to generate key.",
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [configState]);
 
-  if (keyState != null && "publicKey" in keyState && "privateKey" in keyState) {
+  if (genError) {
     return (
-      <div>
+      <div
+        role="alert"
+        class="mt-6 p-4 rounded-lg border border-red-300 bg-red-50 text-red-900 text-sm"
+      >
+        {genError}
+      </div>
+    );
+  }
+
+  if (keyState == null) {
+    return (
+      <p class="mt-6 text-sm text-gray-600" aria-live="polite">
+        Generating key...
+      </p>
+    );
+  }
+
+  if (isCryptoKeyPair(keyState)) {
+    return (
+      <section class="mt-6 space-y-4">
         <Heading3>Public Key</Heading3>
         {keyState.publicKey.extractable
-          ? (
-            <div>
-              <CryptoKey keyState={keyState.publicKey} exportedKeyState={exportedKeyState} setExportedKeyState={setExportedKeyState} />
-            </div>
-          )
-          : <div>PublicKey Not Extractable</div>}
+          ? <CryptoKeyView keyState={keyState.publicKey} />
+          : <p class="text-sm text-gray-700">Public key is not extractable.</p>}
         <Heading3>Private Key</Heading3>
         {keyState.privateKey.extractable
-          ? (
-            <div>
-              <CryptoKey keyState={keyState.privateKey} exportedKeyState={exportedKeyState} setExportedKeyState={setExportedKeyState} />
-            </div>
-          )
-          : <div>PrivateKey Not Extractable</div>}
-      </div>
+          ? <CryptoKeyView keyState={keyState.privateKey} />
+          : (
+            <p class="text-sm text-gray-700">
+              Private key is not extractable.
+            </p>
+          )}
+        <AlgorithmUsage
+          configState={configState}
+          setConfigState={setConfigState}
+          keyState={keyState}
+        />
+      </section>
     );
-  } else if (keyState != null) {
-    return (
-      <div>
-        <CryptoKey keyState={keyState} exportedKeyState={exportedKeyState} setExportedKeyState={setExportedKeyState} />
-        <AlgorithmUsage configState={configState} setConfigState={setConfigState} keyState={keyState} exportedKeyState={exportedKeyState}/>
-      </div>
-    );
-  } else {
-    return <div>Not a key</div>;
   }
+
+  return (
+    <section class="mt-6 space-y-4">
+      <CryptoKeyView keyState={keyState} />
+      <AlgorithmUsage
+        configState={configState}
+        setConfigState={setConfigState}
+        keyState={keyState}
+      />
+    </section>
+  );
 }

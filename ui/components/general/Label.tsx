@@ -1,14 +1,16 @@
-export function Label(props: JSX.HTMLAttributes<HTMLLabelElement>) {
-    const otherProps = { ...props };
-    delete otherProps.children;
-    return (
-      <>
-        <label
-          class="block mb-2 text-sm font-medium text-gray-900"
-          {...otherProps}
-        >
-          {props.children}
-        </label>
-      </>
-    );
-  }
+import type { JSX } from "preact";
+
+export function Label(
+  { children, class: className, ...rest }: JSX.HTMLAttributes<HTMLLabelElement>,
+) {
+  return (
+    <label
+      {...rest}
+      class={`block mb-1.5 text-sm font-medium text-gray-900 ${
+        className ?? ""
+      }`}
+    >
+      {children}
+    </label>
+  );
+}

@@ -1,3 +1,3 @@
-import { CryptoKey } from './CryptoKey.tsx';
+import { CryptoKey } from "./CryptoKey.tsx";
 
 export { CryptoKey };

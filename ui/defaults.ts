@@ -1,4 +1,10 @@
-import { AlgorithmConfig } from "../types/AlgorithmConfig.ts";
+import type { JSX } from "preact";
+import type {
+  AlgorithmName,
+  AlgorithmParams,
+  KeyGenState,
+} from "../types/AlgorithmComponentProps.ts";
+import type { AlgorithmConfig } from "../types/AlgorithmConfig.ts";
 import {
   Decrypt,
   DeriveBits,
@@ -7,14 +13,14 @@ import {
   Sign,
   UnwrapKey,
   Verify,
-  WrapKey
-} from "../ui/components/generator/index.tsx";
+  WrapKey,
+} from "./components/generator/index.tsx";
 import {
   AESKeyGenParams,
   EcKeyGenParams,
   HmacKeyGenParams,
-  RsaHashedKeyGenParams
-} from "../ui/params/index.tsx";
+  RsaHashedKeyGenParams,
+} from "./params/index.tsx";
 
 /*
 https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/generateKey
@@ -36,7 +42,8 @@ export const configControl: AlgorithmConfig = {
   "RSA-PSS": RsaHashedKeyGenParams,
   "RSA-OAEP": RsaHashedKeyGenParams,
 };
-export const defaultConfig = {
+
+export const defaultConfig: Record<AlgorithmName, AlgorithmParams> = {
   "HMAC": { name: "HMAC", hash: "SHA-256", length: 256 },
   "ECDSA": { name: "ECDSA", namedCurve: "P-256" },
   "ECDH": { name: "ECDH", namedCurve: "P-256" },
@@ -63,8 +70,8 @@ export const defaultConfig = {
     publicExponent: new Uint8Array([1, 0, 1]),
   },
 };
-// Source: https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto#:~:text=The%20table%20below%20summarizes%20which%20algorithms%20are%20suitable%20for%20which%20cryptographic%20operations%3A
-export const defaultConfigUsage = {
+
+export const defaultConfigUsage: Record<AlgorithmName, KeyUsage[]> = {
   "HMAC": ["sign", "verify"],
   "ECDSA": ["sign", "verify"],
   "ECDH": ["deriveBits", "deriveKey"],
@@ -76,19 +83,47 @@ export const defaultConfigUsage = {
   "RSA-PSS": ["sign", "verify"],
   "RSA-OAEP": ["encrypt", "decrypt", "wrapKey", "unwrapKey"],
 };
-export const exportTypes = {
-  "HMAC": ["raw"],
-  "ECDSA": ["raw", "pkcs8", "spki"],
-  "ECDH": ["raw", "pkcs8", "spki"],
-  "AES-CBC": ["raw"],
-  "AES-CTR": ["raw"],
-  "AES-GCM": ["raw"],
-  "AES-KW": ["raw"],
-  "RSASSA-PKCS1-v1_5": { public: ["spki"], private: ["pkcs8"] },
-  "RSA-PSS": { public: ["spki"], private: ["pkcs8"] },
-  "RSA-OAEP": { public: ["spki"], private: ["pkcs8"] },
+
+/** Returns a fresh, mutable state snapshot for the chosen algorithm. */
+export function createDefaultConfigState(
+  algorithm: AlgorithmName,
+): KeyGenState {
+  const base = defaultConfig[algorithm];
+  const config: AlgorithmParams = "publicExponent" in base
+    ? { ...base, publicExponent: new Uint8Array(base.publicExponent) }
+    : { ...base };
+  return {
+    config,
+    usage: [...defaultConfigUsage[algorithm]],
+  };
+}
+
+export type ExportFormatSpec =
+  | { secret: KeyFormat }
+  | { public: KeyFormat; private: KeyFormat };
+
+export const exportTypes: Record<string, ExportFormatSpec> = {
+  "HMAC": { secret: "raw" },
+  "ECDSA": { public: "spki", private: "pkcs8" },
+  "ECDH": { public: "spki", private: "pkcs8" },
+  "AES-CBC": { secret: "raw" },
+  "AES-CTR": { secret: "raw" },
+  "AES-GCM": { secret: "raw" },
+  "AES-KW": { secret: "raw" },
+  "RSASSA-PKCS1-v1_5": { public: "spki", private: "pkcs8" },
+  "RSA-PSS": { public: "spki", private: "pkcs8" },
+  "RSA-OAEP": { public: "spki", private: "pkcs8" },
 };
-export const usageControls = {
+
+export interface UsageControlProps {
+  configState: KeyGenState;
+  keyState: CryptoKey | CryptoKeyPair;
+}
+
+export const usageControls: Record<
+  string,
+  (props: UsageControlProps) => JSX.Element
+> = {
   "sign": Sign,
   "verify": Verify,
   "deriveBits": DeriveBits,

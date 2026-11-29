@@ -1,19 +1,17 @@
 import { Head } from "$fresh/runtime.ts";
 import Header from "../components/Header.tsx";
 import Hero from "../components/Hero.tsx";
-import Algorithm from "../islands/Algorithm.tsx";
 
-export default function Home() {
+export default function About() {
   return (
     <>
       <Head>
-        <title>About Key Gen</title>
+        <title>About — Key Gen</title>
       </Head>
-      <Header></Header>
-      
-      <div class="mx-8 px-8">
-        <Hero class="grid"></Hero>
-      </div>
+      <Header active="/about" />
+      <main id="main-content" tabIndex={-1} class="max-w-3xl mx-auto px-4 py-8">
+        <Hero />
+      </main>
     </>
   );
 }

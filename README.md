@@ -1,11 +1,34 @@
-# fresh project
+# Key Gen
 
-### Usage
+A Fresh + Web Crypto web app for generating, exporting, and experimenting with
+cryptographic keys (`HMAC`, `ECDSA`, `ECDH`, `AES-*`, and `RSA-*`) directly in
+the browser.
 
-Start the project:
+## Requirements
 
-```
+- [Deno](https://deno.com/) 2.x (`deno 2.9.0` tested)
+
+## Usage
+
+Start the development server:
+
+```sh
 deno task start
 ```
 
-This will watch the project directory and restart as necessary.
+Or build and run in production mode:
+
+```sh
+deno task build
+deno task preview
+```
+
+Then open <http://localhost:8000/>.
+
+## Checks & Tests
+
+```sh
+deno task check
+deno task lint
+deno task test
+```
